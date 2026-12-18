@@ -1,0 +1,29 @@
+# macOS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets (the Gemini key never goes in the repo)
+.env
+.env.*
+appsettings.*.local.json
+
+# .NET (backend/)
+bin/
+obj/
+*.user
+TestResults/
+
+# Flutter (app/)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+app/android/local.properties
+app/android/.gradle/
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Generated.xcconfig
+app/ios/Flutter/flutter_export_environment.sh
+coverage/
