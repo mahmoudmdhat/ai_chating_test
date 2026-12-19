@@ -20,11 +20,12 @@ flowchart LR
     Cubit --> Repo[ChatRepository]
     Repo --> Remote[SSE remote source]
     Repo --> Hive[(Hive)]
-    UI --> Mic[speech_to_text]
+    UI --> Mic[record<br/>WAV]
     UI --> Pick[image_picker]
     Pick --> OCR["OCR channel<br/>Kotlin ML Kit / Swift Vision"]
   end
   Remote -- "POST /api/chat/stream" --> API[".NET 10 API<br/>(local)"]
+  Mic -- "POST /api/transcribe" --> API
   API -- "streamGenerateContent (SSE)" --> Gemini[Gemini]
 ```
 
@@ -114,6 +115,16 @@ flowchart LR
 | QA-6 | README فيه GIF، ورسمة architecture، وطريقة التشغيل local | Must |
 | QA-7 | فيديو دقيقة واحدة | Must |
 
+### 3.8 قايمة الانتظار: إخراج ملفات (`EX`)
+
+اتضافت 2026-12-19 بعد ما الموديل قال "لا يمكنني إنشاء PDF". هنشتغل عليها بعد OCR.
+
+| ID | المتطلب | أولوية |
+|---|---|---|
+| EX-1 | زرار **"حفظ PDF"** تحت رد الموديل: الـ Markdown يتحول لـ PDF على الجهاز (بخط عربي)، ويتشارك أو يتحفظ | Later |
+| EX-2 | توليد **صورة** من وصف: endpoint في الـ backend بموديل صور من Gemini، والصورة تظهر في الشات. نتأكد الأول إن الـ free tier بيسمح | Later |
+| EX-3 | الـ system prompt يقول للمستخدم يستخدم الزرار بدل "لا يمكنني" (مع EX-1) | Later |
+
 ## 4. المتطلبات غير الوظيفية (`NF`)
 
 | ID | المتطلب | المقياس |
@@ -198,6 +209,7 @@ Content-Type: application/json
 | 04 Native OCR (8–10) | OC-1 … OC-6 |
 | 05 Tests + CI (11–12) | QA-2 … QA-5 |
 | 06 العرض (13–14) | QA-6، QA-7، NF-3، NF-11 |
+| قايمة الانتظار | EX-1 … EX-3 (بعد OCR، وترتيبها يتحدد بعدين) |
 
 ## 9. القرارات (اتقفلت 2026-12-18)
 
