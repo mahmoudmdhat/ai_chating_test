@@ -96,9 +96,19 @@ class _Bubble extends StatelessWidget {
                   horizontal: 14,
                   vertical: 10,
                 ),
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(color: foreground),
-                  child: _content(context, foreground),
+                // While a reply types out, each new line would make the
+                // bubble (and the list pinned to the bottom) jump a full line.
+                // AnimatedSize grows it smoothly and reveals the new line.
+                child: AnimatedSize(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  alignment: AlignmentDirectional.topStart,
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: foreground),
+                    child: _content(context, foreground),
+                  ),
                 ),
               ),
             ),
