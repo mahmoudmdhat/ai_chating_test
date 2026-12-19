@@ -1,0 +1,77 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'AI Assistant';
+
+  @override
+  String get inputHint => 'اكتب رسالتك';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get stop => 'إيقاف';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get replyStopped => 'تم إيقاف الرد';
+
+  @override
+  String get messageCopied => 'تم نسخ الرسالة';
+
+  @override
+  String get clearChat => 'مسح المحادثة';
+
+  @override
+  String get clearChatBody =>
+      'سيتم حذف الرسائل من هذا الجهاز ولا يمكن استرجاعها.';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get emptyTitle => 'كيف يمكنني مساعدتك؟';
+
+  @override
+  String get emptySubtitle => 'اكتب سؤالك بالعربية أو الإنجليزية.';
+
+  @override
+  String get suggestionCats => 'اكتب فقرة قصيرة عن القطط';
+
+  @override
+  String get suggestionSse => 'اشرح Server-Sent Events في جملتين';
+
+  @override
+  String get suggestionNames => 'اقترح ثلاثة أسماء لتطبيق محادثة';
+
+  @override
+  String get errorNetwork => 'تعذر الاتصال بالخادم. تأكد من أنه يعمل.';
+
+  @override
+  String get errorBusy => 'الخدمة مشغولة الآن. حاول مرة أخرى بعد دقيقة.';
+
+  @override
+  String get errorTooLarge => 'الرسالة كبيرة جدا.';
+
+  @override
+  String get errorBadRequest => 'تعذر إرسال هذه الرسالة.';
+
+  @override
+  String get errorServer => 'حدثت مشكلة في الرد. حاول مرة أخرى.';
+
+  @override
+  String get keyboardDone => 'تم';
+}
