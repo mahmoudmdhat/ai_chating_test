@@ -54,7 +54,7 @@ public sealed class ChatRequestValidator(IOptions<ChatOptions> options)
         return null;
     }
 
-    private string? ValidateImage(ImageDto image)
+    private string? ValidateImage(MediaDto image)
     {
         if (image.MimeType is null || !AllowedImageTypes.Contains(image.MimeType))
         {

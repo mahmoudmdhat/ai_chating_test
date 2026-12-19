@@ -86,10 +86,10 @@ public class ChatRequestValidatorTests
     [InlineData("image/jpeg", "not base64!")]
     public void Rejects_a_bad_image(string? mimeType, string base64)
     {
-        var request = new ChatRequest([new ChatMessageDto("user", "?", new ImageDto(mimeType, base64))]);
+        var request = new ChatRequest([new ChatMessageDto("user", "?", new MediaDto(mimeType, base64))]);
 
         Assert.NotNull(Validator.Validate(request));
     }
 
-    private static ImageDto Image(int bytes) => new("image/jpeg", Convert.ToBase64String(new byte[bytes]));
+    private static MediaDto Image(int bytes) => new("image/jpeg", Convert.ToBase64String(new byte[bytes]));
 }

@@ -16,7 +16,8 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
 
     public async IAsyncEnumerable<string> StreamAsync(
         IReadOnlyList<ChatMessageDto> messages,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+        [EnumeratorCancellation] CancellationToken cancellationToken,
+        string? systemPrompt = null)
     {
         if (!_options.HasApiKey)
         {
@@ -24,7 +25,7 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
             throw GeminiException.NotConfigured();
         }
 
-        using var response = await SendAsync(messages, cancellationToken);
+        using var response = await SendAsync(messages, systemPrompt ?? _options.SystemPrompt, cancellationToken);
         using var reader = new StreamReader(await ReadBodyAsync(response, cancellationToken));
 
         while (await ReadLineAsync(reader, cancellationToken) is { } line)
@@ -37,13 +38,13 @@ public sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> option
     }
 
     private async Task<HttpResponseMessage> SendAsync(
-        IReadOnlyList<ChatMessageDto> messages, CancellationToken cancellationToken)
+        IReadOnlyList<ChatMessageDto> messages, string systemPrompt, CancellationToken cancellationToken)
     {
         // The key goes in a header, never in the URL, so it can't leak into logs or proxies.
         using var request = new HttpRequestMessage(
             HttpMethod.Post, $"models/{Uri.EscapeDataString(_options.Model)}:streamGenerateContent?alt=sse")
         {
-            Content = JsonContent.Create(GeminiRequestBuilder.Build(messages, _options.SystemPrompt)),
+            Content = JsonContent.Create(GeminiRequestBuilder.Build(messages, systemPrompt)),
         };
         request.Headers.Add(ApiKeyHeader, _options.ApiKey);
 

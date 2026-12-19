@@ -29,16 +29,36 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   /// CH-1: empty text is ignored. CH-5: nothing is sent while a reply is arriving.
-  Future<void> send(String text) async {
+  ///
+  /// [image] (IM-1) is saved as a file first. An image without text is sent
+  /// with [imagePrompt] ("Describe this image.") as its question (IM-3).
+  Future<void> send(
+    String text, {
+    Uint8List? image,
+    String imagePrompt = '',
+  }) async {
     final trimmed = text.trim();
-    if (trimmed.isEmpty || state.isStreaming) return;
+    if ((trimmed.isEmpty && image == null) || state.isStreaming) return;
 
-    final reply = ChatMessage.streamingReply();
-    emit(
-      state.copyWith(
-        messages: [...state.messages, ChatMessage.user(trimmed), reply],
-      ),
+    String? imageName;
+    if (image != null) {
+      try {
+        imageName = await _repository.saveImage(image);
+      } catch (e, stack) {
+        debugPrint('ChatCubit: could not save the image: $e\n$stack');
+        if (trimmed.isEmpty) return; // nothing left to send
+      }
+      if (isClosed || state.isStreaming) return;
+    }
+
+    final automatic = trimmed.isEmpty;
+    final message = ChatMessage.user(
+      automatic ? imagePrompt : trimmed,
+      imageName: imageName,
+      textIsAutomatic: automatic,
     );
+    final reply = ChatMessage.streamingReply();
+    emit(state.copyWith(messages: [...state.messages, message, reply]));
     _startReply(reply.id);
     await _save();
   }
@@ -75,7 +95,10 @@ class ChatCubit extends Cubit<ChatState> {
     await _save();
   }
 
-  /// CH-8
+  /// Full path of a saved image, for the bubble.
+  String imagePath(String imageName) => _repository.imagePath(imageName);
+
+  /// CH-8 (and the images, IM-4).
   Future<void> clear() async {
     _cancelReply();
     emit(state.copyWith(messages: const []));

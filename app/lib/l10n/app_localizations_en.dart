@@ -75,4 +75,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyboardDone => 'Done';
+
+  @override
+  String get attachImage => 'Attach image';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Photo library';
+
+  @override
+  String get removeImage => 'Remove image';
+
+  @override
+  String get describeImagePrompt => 'Describe this image in English.';
+
+  @override
+  String get imageTooLarge => 'The image is too large. Choose a smaller one.';
+
+  @override
+  String get imageUnavailable => 'Image not available';
+
+  @override
+  String get imagePickFailed => 'Couldn\'t open the image.';
+
+  @override
+  String get voiceStart => 'Record a voice message';
+
+  @override
+  String get voiceStop => 'Stop recording';
+
+  @override
+  String get voiceCancel => 'Cancel recording';
+
+  @override
+  String get transcribing => 'Turning your voice into text…';
+
+  @override
+  String get micDenied =>
+      'Microphone access was not allowed. Turn it on in Settings.';
+
+  @override
+  String get voiceEmpty => 'I didn\'t catch any speech. Try again.';
+
+  @override
+  String get voiceFailed =>
+      'Couldn\'t turn the recording into text. Try again.';
 }

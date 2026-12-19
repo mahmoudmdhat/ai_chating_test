@@ -33,7 +33,8 @@ class ChatLocalDataSource {
     'createdAt': m.createdAt.millisecondsSinceEpoch,
     'status': m.status.name,
     'failure': m.failure?.kind.name,
-    'imagePath': m.imagePath,
+    'imageName': m.imageName,
+    'autoText': m.textIsAutomatic,
   };
 
   /// Null for a broken entry, so one bad row never loses the whole chat.
@@ -56,7 +57,8 @@ class ChatLocalDataSource {
       createdAt: DateTime.fromMillisecondsSinceEpoch(createdAt),
       status: status,
       failure: failureKind == null ? null : ChatFailure(failureKind),
-      imagePath: map['imagePath'] as String?,
+      imageName: map['imageName'] as String?,
+      textIsAutomatic: map['autoText'] == true,
     );
   }
 

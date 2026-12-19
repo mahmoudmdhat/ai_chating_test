@@ -21,5 +21,20 @@
   "errorTooLarge": "الرسالة كبيرة جدا.",
   "errorBadRequest": "تعذر إرسال هذه الرسالة.",
   "errorServer": "حدثت مشكلة في الرد. حاول مرة أخرى.",
-  "keyboardDone": "تم"
+  "keyboardDone": "تم",
+  "attachImage": "إرفاق صورة",
+  "camera": "الكاميرا",
+  "gallery": "معرض الصور",
+  "removeImage": "إزالة الصورة",
+  "describeImagePrompt": "صف هذه الصورة باللغة العربية.",
+  "imageTooLarge": "الصورة كبيرة جداً. اختر صورة أصغر.",
+  "imageUnavailable": "الصورة غير متاحة",
+  "imagePickFailed": "تعذر فتح الصورة.",
+  "voiceStart": "تسجيل رسالة صوتية",
+  "voiceStop": "إيقاف التسجيل",
+  "voiceCancel": "إلغاء التسجيل",
+  "transcribing": "جارٍ تحويل الصوت إلى نص…",
+  "micDenied": "لم يُسمح باستخدام الميكروفون. فعّله من الإعدادات.",
+  "voiceEmpty": "لم أسمع كلاماً. حاول مرة أخرى.",
+  "voiceFailed": "تعذر تحويل التسجيل إلى نص. حاول مرة أخرى."
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'chat_message.dart';
 
 abstract interface class ChatRepository {
@@ -7,7 +9,14 @@ abstract interface class ChatRepository {
 
   Future<void> saveMessages(List<ChatMessage> messages);
 
+  /// Deletes the messages and their images.
   Future<void> clear();
+
+  /// Keeps an attached image as a file; returns its name for [ChatMessage.imageName].
+  Future<String> saveImage(Uint8List bytes);
+
+  /// Full path of a saved image, for showing it. The file may be gone.
+  String imagePath(String imageName);
 
   /// The model's reply to [history], piece by piece.
   ///

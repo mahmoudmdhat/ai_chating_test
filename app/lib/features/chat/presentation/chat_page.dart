@@ -51,12 +51,13 @@ class _ChatPageState extends State<ChatPage> {
                 builder: (context, state) {
                   if (!state.isLoaded) return const SizedBox.shrink();
                   if (state.messages.isEmpty) {
-                    return EmptyChat(onSuggestion: cubit.send);
+                    return EmptyChat(onSuggestion: (text) => cubit.send(text));
                   }
                   return _MessageList(
                     messages: state.messages,
                     shouldAnimate: _shouldAnimate,
                     onRetry: cubit.retry,
+                    imagePath: cubit.imagePath,
                   );
                 },
               ),
@@ -65,7 +66,11 @@ class _ChatPageState extends State<ChatPage> {
               selector: (state) => state.isStreaming,
               builder: (context, isStreaming) => ChatInput(
                 isStreaming: isStreaming,
-                onSend: cubit.send,
+                onSend: (text, image) => cubit.send(
+                  text,
+                  image: image,
+                  imagePrompt: l10n.describeImagePrompt,
+                ),
                 onStop: cubit.stop,
               ),
             ),
@@ -107,11 +112,13 @@ class _MessageList extends StatelessWidget {
     required this.messages,
     required this.shouldAnimate,
     required this.onRetry,
+    required this.imagePath,
   });
 
   final List<ChatMessage> messages;
   final bool Function(ChatMessage) shouldAnimate;
   final VoidCallback onRetry;
+  final String Function(String imageName) imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +136,9 @@ class _MessageList extends StatelessWidget {
           key: ValueKey(message.id),
           message: message,
           animateIn: shouldAnimate(message),
+          imagePath: message.imageName == null
+              ? null
+              : imagePath(message.imageName!),
           onRetry: isLast && message.status == MessageStatus.error
               ? onRetry
               : null,

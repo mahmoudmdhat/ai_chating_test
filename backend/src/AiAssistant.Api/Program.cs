@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using AiAssistant.Api.Chat;
 using AiAssistant.Api.Gemini;
+using AiAssistant.Api.Transcribe;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ builder.Services.AddOptions<GeminiOptions>()
         }
     });
 builder.Services.AddOptions<ChatOptions>().Bind(builder.Configuration.GetSection("Chat"));
+builder.Services.AddOptions<TranscribeOptions>().Bind(builder.Configuration.GetSection("Transcribe"));
 
 // Kestrel refuses bodies over the limit even when the client sends no Content-Length.
 builder.WebHost.ConfigureKestrel((context, kestrel) =>
@@ -54,6 +56,7 @@ var app = builder.Build();
 
 app.UseRateLimiter();
 app.MapChatEndpoints();
+app.MapTranscribeEndpoints();
 
 app.Run();
 

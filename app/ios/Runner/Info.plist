@@ -72,5 +72,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone records your voice to turn it into a message.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera takes a photo to ask about.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo to ask about.</string>
 </dict>
 </plist>

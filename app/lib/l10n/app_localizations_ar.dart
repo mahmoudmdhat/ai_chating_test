@@ -74,4 +74,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keyboardDone => 'تم';
+
+  @override
+  String get attachImage => 'إرفاق صورة';
+
+  @override
+  String get camera => 'الكاميرا';
+
+  @override
+  String get gallery => 'معرض الصور';
+
+  @override
+  String get removeImage => 'إزالة الصورة';
+
+  @override
+  String get describeImagePrompt => 'صف هذه الصورة باللغة العربية.';
+
+  @override
+  String get imageTooLarge => 'الصورة كبيرة جداً. اختر صورة أصغر.';
+
+  @override
+  String get imageUnavailable => 'الصورة غير متاحة';
+
+  @override
+  String get imagePickFailed => 'تعذر فتح الصورة.';
+
+  @override
+  String get voiceStart => 'تسجيل رسالة صوتية';
+
+  @override
+  String get voiceStop => 'إيقاف التسجيل';
+
+  @override
+  String get voiceCancel => 'إلغاء التسجيل';
+
+  @override
+  String get transcribing => 'جارٍ تحويل الصوت إلى نص…';
+
+  @override
+  String get micDenied => 'لم يُسمح باستخدام الميكروفون. فعّله من الإعدادات.';
+
+  @override
+  String get voiceEmpty => 'لم أسمع كلاماً. حاول مرة أخرى.';
+
+  @override
+  String get voiceFailed => 'تعذر تحويل التسجيل إلى نص. حاول مرة أخرى.';
 }

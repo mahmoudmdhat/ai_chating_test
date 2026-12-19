@@ -12,6 +12,7 @@ The Gemini API key lives **only on this server**. The apps never see it.
 |---|---|---|
 | `GET` | `/health` | Status, model name, and whether a key is configured |
 | `POST` | `/api/chat/stream` | Streams a reply as SSE |
+| `POST` | `/api/transcribe` | Turns a short voice recording into text (Gemini detects the language) |
 
 Request:
 
@@ -47,6 +48,23 @@ Errors before the stream starts are plain JSON `{ "message": "..." }`:
 | `413` | Body larger than `Chat:MaxRequestBytes` |
 | `415` | Body is not JSON |
 | `429` | More than `Chat:RequestsPerMinute` requests from one IP |
+
+### `/api/transcribe`
+
+```json
+{ "audio": { "mimeType": "audio/wav", "base64": "..." } }
+```
+
+Returns `200 { "text": "عايز أعمل deploy للـ backend" }`. Gemini detects Arabic, English or a mix,
+keeps English words in Latin letters, and never translates or answers. No speech gives `""`.
+
+| Status | When |
+|---|---|
+| `400` | No audio, unsupported mime type, bad or empty base64 |
+| `413` | Audio larger than `Transcribe:MaxAudioBytes` |
+| `502` | Gemini failed (safe message only) |
+
+It shares the `chat` rate limit.
 
 ## Run it
 
@@ -91,7 +109,7 @@ computer's LAN IP.
 dotnet test
 ```
 
-Covers the SSE parser (including skipping "thought" parts), request building with images and roles,
+Covers the SSE parser (including skipping "thought" parts), request building with images and roles, transcription (prompt, no-speech, bad audio, limits),
 key handling (header only, never in the URL), request validation, and the endpoint's SSE output and
 error mapping, using a fake Gemini client.
 
@@ -104,7 +122,9 @@ error mapping, using a fake Gemini client.
 | `Chat:MaxMessages` | `30` | History sent per request |
 | `Chat:MaxImageBytes` | `4000000` | Per image, decoded |
 | `Chat:MaxRequestBytes` | `15000000` | Whole request body. Gemini accepts about 20 MB of inline images |
-| `Chat:RequestsPerMinute` | `20` | Per-IP rate limit |
+| `Chat:RequestsPerMinute` | `20` | Per-IP rate limit (chat and transcribe) |
+| `Transcribe:MaxAudioBytes` | `2500000` | Decoded audio. 60 s of 16 kHz mono WAV is about 1.9 MB |
+| `Transcribe:Prompt` | transcribe exactly | System prompt for transcription |
 
 ## Free tier note
 
@@ -120,6 +140,8 @@ src/AiAssistant.Api
   Chat/ChatRequestValidator.cs
   Chat/ChatModels.cs
   Chat/ChatOptions.cs
+  Transcribe/TranscribeEndpoints.cs  POST /api/transcribe → { text }
+  Transcribe/TranscribeOptions.cs    size limit + transcription prompt
   Gemini/GeminiClient.cs        streamGenerateContent?alt=sse, key in header
   Gemini/GeminiRequestBuilder.cs  our messages → Gemini "contents"
   Gemini/GeminiSseParser.cs     one "data:" line → text parts (skips thoughts)

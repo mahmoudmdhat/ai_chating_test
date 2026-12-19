@@ -4,6 +4,8 @@ Chat with an AI model that streams its answer, in Arabic or English.
 
 - **Streaming** replies over Server-Sent Events from the [.NET backend](../backend), with **Stop** and **Retry**
 - **Letter-by-letter typing** with a soft fade on the newest letters, at a calm, steady pace (Markdown stays intact)
+- **Images**: attach from the camera or gallery, ask about them; full-screen viewer; images kept on the device
+- **Voice**: record up to 60 s, the backend's `/api/transcribe` (Gemini) writes it as text in the field, Arabic, English or mixed, to review before sending
 - **Markdown** replies (`flutter_markdown_plus`): bold, lists, headings, code
 - **BLoC (Cubit)** + **Clean Architecture**: `domain` (entities, repository contract), `data` (HTTP SSE source, Hive source), `presentation` (cubit, page, widgets)
 - **Hive** keeps the conversation between launches (plain maps, no codegen)
@@ -30,6 +32,8 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5080
 Plain HTTP is allowed for development only: Android in `src/debug/AndroidManifest.xml`
 (`usesCleartextTraffic`), iOS with `NSAllowsLocalNetworking` in `Info.plist`.
 
+Permissions: microphone, camera and photos (`Info.plist`), `RECORD_AUDIO` (Android).
+
 Minimum versions: Android 8 (`minSdk 26`), iOS 16 (the `Podfile` also raises every pod to 16).
 
 ## Tests
@@ -42,6 +46,10 @@ flutter test
 - `chat_remote_data_source_test.dart`: SSE with Arabic split across chunks, error events, HTTP status → failure, abort (http `MockClient`)
 - `chat_local_data_source_test.dart`: Hive round trip, an interrupted reply comes back as "stopped", broken rows skipped
 - `sse_parser_test.dart`: `data:` lines → events
+- `image_history_test.dart`: images in the history within a size budget, `ImageStore`
+- `voice_cubit_test.dart`: record → transcribe → text, too short / too quiet, mic denied, no emit after close
+- `transcribe_remote_data_source_test.dart`: 200 → text, errors → `ChatFailure`
+- `message_bubble_image_test.dart`: image-only bubble, tap opens the viewer
 - `streaming_markdown_test.dart`: typing out, bold kept while fading, no fade inside code, reduced motion
 
 ## Structure
@@ -60,6 +68,5 @@ lib/
 
 ## Next
 
-- Voice input (speech_to_text, ar-EG / en-US) and image questions (image_picker → `image` field the backend already accepts)
 - On-device OCR through a platform channel: ML Kit (Kotlin) and Apple Vision (Swift)
 - Widget and integration tests, GitHub Actions running `dotnet test` and `flutter test`

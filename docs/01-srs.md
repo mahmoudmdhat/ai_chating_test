@@ -43,6 +43,7 @@ flowchart LR
 | BE-7 | أخطاء Gemini (مفتاح غلط، الحد اتعدى، الموديل مش متاح...) تتحول لرسالة قصيرة آمنة من غير تفاصيل داخلية | Must |
 | BE-8 | Rate limit لكل IP (`Chat:RequestsPerMinute`) ويرجّع 429 برسالة واضحة | Must |
 | BE-9 | System prompt: الرد بنفس لغة المستخدم | Must |
+| BE-11 | `POST /api/transcribe` يستقبل تسجيل صوت (`audio`: `mimeType` + `base64`، WAV ≤ `Transcribe:MaxAudioBytes`) ويرجّع `{ "text": "..." }`: Gemini يكتشف اللغة ويكتب الكلام ويظبطه من غير ما يترجم أو يرد | Must |
 | BE-10 | CORS للـ React client (`Cors:AllowedOrigins`) | Later |
 
 ### 3.2 المحادثة في التطبيق (`CH`)
@@ -65,10 +66,10 @@ flowchart LR
 
 | ID | المتطلب | أولوية |
 |---|---|---|
-| VO-1 | زرار مايك جنب حقل الكتابة؛ الكلام يتحول لنص في الحقل (المستخدم يراجعه ويبعته) | Must |
-| VO-2 | اختيار اللغة: `ar-EG` أو `en-US` (الافتراضي حسب لغة التطبيق) | Must |
-| VO-3 | طلب إذن المايك، ورسالة واضحة لو اترفض أو الجهاز مش داعم | Must |
-| VO-4 | مؤشر بيبيّن إن التطبيق بيسمع، والضغط تاني يوقف | Must |
+| VO-1 | زرار مايك جنب حقل الكتابة: التطبيق يسجّل الصوت (WAV)، ويبعته لـ `/api/transcribe`، والنص يتكتب في الحقل (المستخدم يراجعه ويبعته) | Must |
+| VO-2 | **مفيش اختيار لغة:** Gemini بيكتشف اللغة (عربي، إنجليزي، أو الاتنين مع بعض) ويظبط الكلام (قرار 2026-12-19، بدل `speech_to_text`) | Must |
+| VO-3 | طلب إذن المايك، ورسالة واضحة لو اترفض | Must |
+| VO-4 | مؤشر بيبيّن إن التطبيق بيسجّل (علو الصوت + الوقت)، والضغط تاني يوقف ويبدأ الكتابة؛ وحد أقصى 60 ثانية | Must |
 
 ### 3.4 الصورة (`IM`)
 
@@ -154,6 +155,19 @@ data: {"type":"done"}
 | الطلب أكبر من `MaxRequestBytes` | `413` + `{ "message": "..." }` |
 | Gemini فشل بعد ما الـ stream بدأ | حدث `{"type":"error","message":"..."}` واحد وبعده يتقفل |
 
+```http
+POST /api/transcribe
+Content-Type: application/json
+
+{ "audio": { "mimeType": "audio/wav", "base64": "..." } }
+```
+
+| الحالة | الرد |
+|---|---|
+| تم | `200` + `{ "text": "عايز أعمل deploy للـ backend" }` (فاضي لو مفيش كلام) |
+| validation / حجم | `400` / `413` + `{ "message": "..." }` |
+| Gemini فشل | `502` + `{ "message": "..." }` (رسالة آمنة) |
+
 ## 6. الإعدادات
 
 | المفتاح | الافتراضي |
@@ -163,7 +177,9 @@ data: {"type":"done"}
 | `Chat:MaxMessages` | `30` |
 | `Chat:MaxImageBytes` | `4000000` |
 | `Chat:MaxRequestBytes` | `15000000` |
-| `Chat:RequestsPerMinute` | `20` |
+| `Chat:RequestsPerMinute` | `20` (مشترك مع `/api/transcribe`) |
+| `Transcribe:MaxAudioBytes` | `2500000` (حوالي 75 ثانية WAV 16 kHz mono) |
+| `Transcribe:Prompt` | اكتب الكلام بلغته وظبطه، من غير ترجمة ولا رد |
 | App: `API_BASE_URL` | `http://10.0.2.2:5080` (Android emulator)، ويتغيّر بـ `--dart-define` |
 
 ## 7. القيود
@@ -178,7 +194,7 @@ data: {"type":"done"}
 |---|---|
 | 01 Backend (1–2) | BE-1 … BE-9، QA-1، NF-1، NF-2 |
 | 02 Chat (3–5) | CH-1 … CH-11، L10N-1 … L10N-4، NF-4 … NF-6، NF-8، NF-9 |
-| 03 Voice + صورة (6–7) | VO-1 … VO-4، IM-1 … IM-6 (والـ 413 في الـ backend) |
+| 03 Voice + صورة (6–7) | BE-11، VO-1 … VO-4، IM-1 … IM-6 (والـ 413 في الـ backend) |
 | 04 Native OCR (8–10) | OC-1 … OC-6 |
 | 05 Tests + CI (11–12) | QA-2 … QA-5 |
 | 06 العرض (13–14) | QA-6، QA-7، NF-3، NF-11 |

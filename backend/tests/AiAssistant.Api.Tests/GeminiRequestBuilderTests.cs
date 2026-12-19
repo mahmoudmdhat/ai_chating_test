@@ -25,7 +25,7 @@ public class GeminiRequestBuilderTests
     public void Puts_the_image_before_the_text()
     {
         var body = GeminiRequestBuilder.Build(
-            [new ChatMessageDto("user", "What is this?", new ImageDto("image/jpeg", "AAAA"))], "prompt");
+            [new ChatMessageDto("user", "What is this?", new MediaDto("image/jpeg", "AAAA"))], "prompt");
 
         var parts = body["contents"]![0]!["parts"]!.AsArray();
         Assert.Equal(2, parts.Count);
@@ -38,7 +38,7 @@ public class GeminiRequestBuilderTests
     public void Image_only_message_has_no_text_part()
     {
         var body = GeminiRequestBuilder.Build(
-            [new ChatMessageDto("user", null, new ImageDto("image/png", "AAAA"))], "prompt");
+            [new ChatMessageDto("user", null, new MediaDto("image/png", "AAAA"))], "prompt");
 
         var parts = body["contents"]![0]!["parts"]!.AsArray();
         Assert.Single(parts);

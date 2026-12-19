@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import '../../../../core/text_direction.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/chat_message.dart';
+import '../image_viewer_page.dart';
 import 'failure_text.dart';
 import 'streaming_markdown.dart';
 import 'typing_dots.dart';
@@ -15,9 +18,13 @@ class MessageBubble extends StatelessWidget {
     required this.message,
     required this.animateIn,
     this.onRetry,
+    this.imagePath,
   });
 
   final ChatMessage message;
+
+  /// Full path of [ChatMessage.imageName], if the message has an image.
+  final String? imagePath;
 
   /// Fade + slide in. Only for messages that are new while the page is open.
   final bool animateIn;
@@ -27,7 +34,11 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bubble = _Bubble(message: message, onRetry: onRetry);
+    final bubble = _Bubble(
+      message: message,
+      onRetry: onRetry,
+      imagePath: imagePath,
+    );
     if (!animateIn || MediaQuery.disableAnimationsOf(context)) return bubble;
 
     return TweenAnimationBuilder<double>(
@@ -47,10 +58,11 @@ class MessageBubble extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, this.onRetry});
+  const _Bubble({required this.message, this.onRetry, this.imagePath});
 
   final ChatMessage message;
   final VoidCallback? onRetry;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +161,10 @@ class _Bubble extends StatelessWidget {
       );
     }
 
+    if (message.isUser && imagePath != null) {
+      return _imageMessage(context, imagePath!, foreground);
+    }
+
     final direction = textDirectionOf(message.text);
     final body = message.isUser
         ? Text(
@@ -190,6 +206,56 @@ class _Bubble extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+
+  /// IM-4: the image, and under it the user's text (not the automatic question).
+  Widget _imageMessage(BuildContext context, String path, Color foreground) {
+    final theme = Theme.of(context);
+    final heroTag = 'image-${message.id}';
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 240, maxHeight: 320),
+        child: Image.file(
+          File(path),
+          fit: BoxFit.cover,
+          cacheWidth: 720, // 240 logical px at 3x
+          // IM-4: the file can be gone (deleted, restored backup).
+          errorBuilder: (context, _, _) => Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.broken_image_outlined, color: foreground),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(AppLocalizations.of(context).imageUnavailable),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onTap: () => ImageViewerPage.open(context, path, heroTag),
+          child: Hero(tag: heroTag, child: image),
+        ),
+        if (!message.textIsAutomatic && message.text.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            message.text,
+            textDirection: textDirectionOf(message.text),
+            style: theme.textTheme.bodyLarge?.copyWith(color: foreground),
+          ),
+        ],
       ],
     );
   }

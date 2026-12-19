@@ -229,6 +229,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get keyboardDone;
+
+  /// No description provided for @attachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach image'**
+  String get attachImage;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library'**
+  String get gallery;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get removeImage;
+
+  /// Sent for an image without text. Names the language: a bare 'Describe this image.' sometimes got a Spanish or Portuguese reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe this image in English.'**
+  String get describeImagePrompt;
+
+  /// No description provided for @imageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is too large. Choose a smaller one.'**
+  String get imageTooLarge;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image not available'**
+  String get imageUnavailable;
+
+  /// No description provided for @imagePickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the image.'**
+  String get imagePickFailed;
+
+  /// No description provided for @voiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get voiceStart;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get voiceStop;
+
+  /// No description provided for @voiceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel recording'**
+  String get voiceCancel;
+
+  /// No description provided for @transcribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning your voice into text…'**
+  String get transcribing;
+
+  /// No description provided for @micDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was not allowed. Turn it on in Settings.'**
+  String get micDenied;
+
+  /// No description provided for @voiceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn\'t catch any speech. Try again.'**
+  String get voiceEmpty;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn the recording into text. Try again.'**
+  String get voiceFailed;
 }
 
 class _AppLocalizationsDelegate

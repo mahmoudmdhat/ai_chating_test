@@ -22,5 +22,25 @@
   "errorBadRequest": "This message couldn't be sent.",
   "errorServer": "Something went wrong. Try again.",
   "keyboardDone": "Done",
-  "@keyboardDone": { "description": "Button above the keyboard that closes it." }
+  "@keyboardDone": {
+    "description": "Button above the keyboard that closes it."
+  },
+  "attachImage": "Attach image",
+  "camera": "Camera",
+  "gallery": "Photo library",
+  "removeImage": "Remove image",
+  "describeImagePrompt": "Describe this image in English.",
+  "imageTooLarge": "The image is too large. Choose a smaller one.",
+  "imageUnavailable": "Image not available",
+  "imagePickFailed": "Couldn't open the image.",
+  "voiceStart": "Record a voice message",
+  "voiceStop": "Stop recording",
+  "voiceCancel": "Cancel recording",
+  "transcribing": "Turning your voice into text…",
+  "micDenied": "Microphone access was not allowed. Turn it on in Settings.",
+  "voiceEmpty": "I didn't catch any speech. Try again.",
+  "voiceFailed": "Couldn't turn the recording into text. Try again.",
+  "@describeImagePrompt": {
+    "description": "Sent for an image without text. Names the language: a bare 'Describe this image.' sometimes got a Spanish or Portuguese reply."
+  }
 }

@@ -26,16 +26,26 @@ class ChatMessage extends Equatable {
     required this.createdAt,
     this.status = MessageStatus.done,
     this.failure,
-    this.imagePath,
+    this.imageName,
+    this.textIsAutomatic = false,
   });
 
-  factory ChatMessage.user(String text, {DateTime? now}) {
+  /// [textIsAutomatic]: the user sent only an image, and [text] is the
+  /// question the app asked for them (IM-3). The bubble hides it.
+  factory ChatMessage.user(
+    String text, {
+    String? imageName,
+    bool textIsAutomatic = false,
+    DateTime? now,
+  }) {
     final time = now ?? DateTime.now();
     return ChatMessage(
       id: _nextId(time),
       role: ChatRole.user,
       text: text,
       createdAt: time,
+      imageName: imageName,
+      textIsAutomatic: textIsAutomatic,
     );
   }
 
@@ -58,10 +68,16 @@ class ChatMessage extends Equatable {
   final MessageStatus status;
   final ChatFailure? failure;
 
-  /// Local file of an attached image (phase 03). Only the path is stored, never the bytes.
-  final String? imagePath;
+  /// File name of an attached image in the app's image folder (IM-4).
+  /// Only the name is stored: the folder's full path changes between iOS updates.
+  final String? imageName;
+
+  /// [text] was written by the app, not the user (an image sent without text).
+  final bool textIsAutomatic;
 
   bool get isUser => role == ChatRole.user;
+
+  bool get hasImage => imageName != null;
 
   bool get isStreaming => status == MessageStatus.streaming;
 
@@ -77,7 +93,8 @@ class ChatMessage extends Equatable {
       createdAt: createdAt,
       status: status ?? this.status,
       failure: failure ?? this.failure,
-      imagePath: imagePath,
+      imageName: imageName,
+      textIsAutomatic: textIsAutomatic,
     );
   }
 
@@ -89,7 +106,8 @@ class ChatMessage extends Equatable {
     createdAt,
     status,
     failure,
-    imagePath,
+    imageName,
+    textIsAutomatic,
   ];
 
   /// A user message and its reply are created in the same microsecond, so a counter keeps ids unique.

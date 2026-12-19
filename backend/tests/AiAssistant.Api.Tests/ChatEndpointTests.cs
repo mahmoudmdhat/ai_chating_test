@@ -161,7 +161,9 @@ public class ChatEndpointTests
         }
 
         public async IAsyncEnumerable<string> StreamAsync(
-            IReadOnlyList<ChatMessageDto> messages, [EnumeratorCancellation] CancellationToken cancellationToken)
+            IReadOnlyList<ChatMessageDto> messages,
+            [EnumeratorCancellation] CancellationToken cancellationToken,
+            string? systemPrompt = null)
         {
             foreach (var text in texts)
             {

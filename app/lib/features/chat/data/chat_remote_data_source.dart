@@ -14,18 +14,26 @@ class ChatRemoteDataSource {
   /// The backend accepts at most 30 messages (Chat:MaxMessages).
   static const maxHistory = 30;
 
+  /// Base64 characters of images per request (IM-6): under the server's
+  /// 15 MB body limit, with room for the text around them.
+  static const imageBudget = 14 * 1000 * 1000;
+
   final http.Client _client;
   final Uri _streamUri;
 
+  /// [images] maps [ChatMessage.imageName] to base64; a missing one is sent as text only.
   Stream<String> streamReply(
     List<ChatMessage> history, {
+    Map<String, String> images = const {},
     required Future<void> cancel,
   }) async* {
     final request =
         http.AbortableRequest('POST', _streamUri, abortTrigger: cancel)
           ..headers['Content-Type'] = 'application/json'
           ..headers['Accept'] = 'text/event-stream'
-          ..body = jsonEncode({'messages': buildHistory(history)});
+          ..body = jsonEncode({
+            'messages': buildHistory(history, images: images),
+          });
 
     final http.StreamedResponse response;
     try {
@@ -64,17 +72,42 @@ class ChatRemoteDataSource {
 
   /// What the backend gets: the last [maxHistory] useful messages.
   /// Failed or empty replies are left out; they mean nothing to the model.
-  static List<Map<String, Object?>> buildHistory(List<ChatMessage> messages) {
+  ///
+  /// Images go with their messages (IM-5), newest first, until [imageBudget]
+  /// is used; older ones are then sent as their text only (IM-6).
+  static List<Map<String, Object?>> buildHistory(
+    List<ChatMessage> messages, {
+    Map<String, String> images = const {},
+  }) {
     final useful = messages.where(
       (m) =>
           m.isUser ||
           (m.status != MessageStatus.error && m.text.trim().isNotEmpty),
     );
-    final recent = useful.length > maxHistory
-        ? useful.skip(useful.length - maxHistory)
-        : useful;
+    final recent =
+        (useful.length > maxHistory
+                ? useful.skip(useful.length - maxHistory)
+                : useful)
+            .toList();
+
+    // Pick which images fit, starting from the newest message.
+    final sent = <String>{};
+    var used = 0;
+    for (final m in recent.reversed) {
+      final base64 = images[m.imageName];
+      if (base64 == null || used + base64.length > imageBudget) continue;
+      used += base64.length;
+      sent.add(m.imageName!);
+    }
+
     return [
-      for (final m in recent) {'role': m.role.name, 'text': m.text},
+      for (final m in recent)
+        {
+          'role': m.role.name,
+          'text': m.text,
+          if (sent.contains(m.imageName))
+            'image': {'mimeType': 'image/jpeg', 'base64': images[m.imageName]},
+        },
     ];
   }
 }

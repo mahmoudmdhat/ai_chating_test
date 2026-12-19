@@ -4,10 +4,10 @@ namespace AiAssistant.Api.Chat;
 public sealed record ChatRequest(IReadOnlyList<ChatMessageDto>? Messages);
 
 /// <summary>One message. <see cref="Role"/> is "user" or "model".</summary>
-public sealed record ChatMessageDto(string? Role, string? Text, ImageDto? Image = null);
+public sealed record ChatMessageDto(string? Role, string? Text, MediaDto? Image = null);
 
-/// <summary>An image sent inline as base64.</summary>
-public sealed record ImageDto(string? MimeType, string? Base64);
+/// <summary>Media sent inline as base64: an image in chat, a recording in /api/transcribe.</summary>
+public sealed record MediaDto(string? MimeType, string? Base64);
 
 public static class ChatRoles
 {

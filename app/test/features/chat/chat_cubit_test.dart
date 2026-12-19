@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:ai_assistant/features/chat/domain/chat_failure.dart';
 import 'package:ai_assistant/features/chat/domain/chat_message.dart';
@@ -17,6 +18,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(<ChatMessage>[]);
     registerFallbackValue(Future<void>.value());
+    registerFallbackValue(Uint8List(0));
   });
 
   setUp(() {
@@ -39,6 +41,48 @@ void main() {
   Future<void> pump() => Future<void>.delayed(Duration.zero);
 
   ChatMessage lastMessage() => cubit.state.messages.last;
+
+  group('with an image (IM-1, IM-3)', () {
+    setUp(() {
+      when(
+        () => repository.saveImage(any()),
+      ).thenAnswer((_) async => 'photo.jpg');
+    });
+
+    test('an image without text sends the automatic question', () async {
+      await cubit.send(
+        '  ',
+        image: Uint8List.fromList([1, 2, 3]),
+        imagePrompt: 'Describe this image.',
+      );
+
+      final message = cubit.state.messages.first;
+      expect(message.imageName, 'photo.jpg');
+      expect(message.text, 'Describe this image.');
+      expect(message.textIsAutomatic, isTrue);
+      expect(lastMessage().isStreaming, isTrue);
+    });
+
+    test('an image with text keeps the user text', () async {
+      await cubit.send('What breed?', image: Uint8List.fromList([1]));
+
+      final message = cubit.state.messages.first;
+      expect(message.imageName, 'photo.jpg');
+      expect(message.text, 'What breed?');
+      expect(message.textIsAutomatic, isFalse);
+    });
+
+    test(
+      'no send if the image could not be saved and there is no text',
+      () async {
+        when(() => repository.saveImage(any())).thenThrow(Exception('disk'));
+
+        await cubit.send('', image: Uint8List.fromList([1]));
+
+        expect(cubit.state.messages, isEmpty);
+      },
+    );
+  });
 
   test('ignores an empty message', () async {
     await cubit.send('   ');
