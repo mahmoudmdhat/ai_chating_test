@@ -68,5 +68,12 @@
   "exportFailed": "Couldn't create the file. Try again.",
   "@savePdf": {
     "description": "Button under a finished reply that saves it as a PDF file."
+  },
+  "drawing": "Drawing…",
+  "openDrawing": "Open drawing",
+  "shareImage": "Share as image",
+  "drawingFailed": "Couldn't show the drawing.",
+  "@drawing": {
+    "description": "Shown in a reply while the model is still writing an SVG drawing."
   }
 }

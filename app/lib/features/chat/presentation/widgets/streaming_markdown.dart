@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import '../../../drawing/domain/svg_drawings.dart';
+import '../../../drawing/presentation/drawing_markdown.dart';
 import 'fade_tail.dart';
 
 /// A model reply that types itself out letter by letter, each new letter
@@ -48,7 +50,23 @@ class _StreamingMarkdownState extends State<StreamingMarkdown>
   static const _catchUpWhenFinished = 0.8;
 
   static final _fadeSyntaxes = [FadeSyntax()];
-  static final _fadeBuilders = {'fade': FadeBuilder()};
+  static final _fadeBuilder = FadeBuilder();
+  static const _drawingSyntaxes = [DrawingBlockSyntax()];
+
+  /// The reply with each SVG drawing swapped for a one-line marker, so the
+  /// typing runs over a short text (a drawing's code can be many KB).
+  DrawingText? _content;
+  String? _contentOf;
+  bool? _contentStreaming;
+
+  DrawingText get _shown {
+    if (_contentOf != widget.text || _contentStreaming != widget.isStreaming) {
+      _contentOf = widget.text;
+      _contentStreaming = widget.isStreaming;
+      _content = splitDrawings(widget.text, isStreaming: widget.isStreaming);
+    }
+    return _content!;
+  }
 
   /// Created on first use only: finished replies never need one.
   Ticker? _ticker;
@@ -96,14 +114,14 @@ class _StreamingMarkdownState extends State<StreamingMarkdown>
   /// While streaming, the head may run a little past the text so the newest
   /// letters are already half visible while the next burst is on its way.
   double get _limit => widget.isStreaming
-      ? widget.text.length + _fadeLength / 2
-      : widget.text.length + _fadeLength.toDouble();
+      ? _shown.text.length + _fadeLength / 2
+      : _shown.text.length + _fadeLength.toDouble();
 
   void _onTick(Duration elapsed) {
     final seconds = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
 
-    final backlog = widget.text.length - _head;
+    final backlog = _shown.text.length - _head;
     final catchUp = widget.isStreaming
         ? _catchUpWhileStreaming
         : _catchUpWhenFinished;
@@ -126,7 +144,8 @@ class _StreamingMarkdownState extends State<StreamingMarkdown>
 
   @override
   Widget build(BuildContext context) {
-    final text = widget.text;
+    final shown = _shown;
+    final text = shown.text;
     final animating = _head.isFinite;
     final showCursor = widget.isStreaming;
 
@@ -149,7 +168,12 @@ class _StreamingMarkdownState extends State<StreamingMarkdown>
       data: data,
       styleSheet: widget.styleSheet,
       inlineSyntaxes: animating ? _fadeSyntaxes : null,
-      builders: animating ? _fadeBuilders : const {},
+      blockSyntaxes: shown.drawings.isEmpty ? null : _drawingSyntaxes,
+      builders: {
+        if (animating) 'fade': _fadeBuilder,
+        if (shown.drawings.isNotEmpty)
+          'drawing': DrawingBuilder(shown.drawings),
+      },
     );
   }
 

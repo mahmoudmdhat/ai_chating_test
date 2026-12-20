@@ -4,12 +4,29 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../drawing/data/svg_png.dart';
+import '../../drawing/domain/svg_drawings.dart';
 import 'bidi_spans.dart';
 import 'pdf_fonts.dart';
 
 /// A reply's Markdown as a PDF (EX-1). Parsed with the same `markdown`
 /// package that draws the bubble, so the file has the same structure.
-Future<Uint8List> buildReplyPdf(String markdown, PdfFonts fonts) {
+Future<Uint8List> buildReplyPdf(
+  String markdown,
+  PdfFonts fonts, {
+  Future<Uint8List> Function(String svg) drawToPng = _drawToPng,
+}) async {
+  // Drawings (EX-2) go in as pictures. Flutter draws them, because the pdf
+  // package's own SVG support can't join Arabic letters in a drawing's text.
+  final drawings = <String, Uint8List>{};
+  for (final svg in splitDrawings(markdown, isStreaming: false).drawings) {
+    if (svg == null || drawings.containsKey(svg)) continue;
+    try {
+      drawings[svg] = await drawToPng(svg);
+    } on Object {
+      // Can't draw it: the PDF shows its code instead.
+    }
+  }
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(
       base: fonts.latin,
@@ -28,11 +45,13 @@ Future<Uint8List> buildReplyPdf(String markdown, PdfFonts fonts) {
           style: const pw.TextStyle(fontSize: 9, color: _Paper.faint),
         ),
       ),
-      build: (_) => MarkdownPdf(fonts).convert(markdown),
+      build: (_) => MarkdownPdf(fonts, drawings: drawings).convert(markdown),
     ),
   );
   return doc.save();
 }
+
+Future<Uint8List> _drawToPng(String svg) => svgToPng(svg, width: 900);
 
 /// The PDF's own colors. A printed page is always white, so it does not
 /// follow the app's light/dark theme; every PDF color lives here.
@@ -55,9 +74,12 @@ class _Run {
 
 /// Markdown AST → `pdf` widgets.
 class MarkdownPdf {
-  MarkdownPdf(this.fonts);
+  MarkdownPdf(this.fonts, {this.drawings = const {}});
 
   final PdfFonts fonts;
+
+  /// PNG of each drawing, by its cleaned SVG.
+  final Map<String, Uint8List> drawings;
 
   static const _bodySize = 12.0;
   static const _headingSizes = [20.0, 17.0, 15.0, 13.0, 12.0, 12.0];
@@ -96,7 +118,8 @@ class MarkdownPdf {
       case 'ul' || 'ol':
         return [_spaced(_list(node, ordered: node.tag == 'ol'))];
       case 'pre':
-        return [_spaced(_codeBlock(node.textContent))];
+        final drawing = _drawing(node.textContent);
+        return [_spaced(drawing ?? _codeBlock(node.textContent))];
       case 'blockquote':
         return [_spaced(_quote(node))];
       case 'hr':
@@ -235,6 +258,19 @@ class MarkdownPdf {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: blocks,
+    );
+  }
+
+  /// An SVG drawing (EX-2) as a picture, or null to show it as code.
+  pw.Widget? _drawing(String code) {
+    final svg = sanitizeSvg(code);
+    final png = svg == null ? null : drawings[svg];
+    if (png == null) return null;
+    return pw.Center(
+      child: pw.SizedBox(
+        height: 260,
+        child: pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain),
+      ),
     );
   }
 

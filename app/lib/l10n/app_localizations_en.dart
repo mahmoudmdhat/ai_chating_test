@@ -146,4 +146,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFailed => 'Couldn\'t create the file. Try again.';
+
+  @override
+  String get drawing => 'Drawing…';
+
+  @override
+  String get openDrawing => 'Open drawing';
+
+  @override
+  String get shareImage => 'Share as image';
+
+  @override
+  String get drawingFailed => 'Couldn\'t show the drawing.';
 }

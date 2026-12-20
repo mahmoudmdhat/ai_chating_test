@@ -44,5 +44,9 @@
   "openImage": "عرض الصورة",
   "copy": "نسخ",
   "savePdf": "حفظ PDF",
-  "exportFailed": "تعذّر إنشاء الملف. حاول مرة أخرى."
+  "exportFailed": "تعذّر إنشاء الملف. حاول مرة أخرى.",
+  "drawing": "جارٍ الرسم…",
+  "openDrawing": "عرض الرسمة",
+  "shareImage": "مشاركة كصورة",
+  "drawingFailed": "تعذّر عرض الرسمة."
 }

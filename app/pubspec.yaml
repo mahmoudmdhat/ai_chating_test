@@ -50,6 +50,7 @@ dependencies:
   # Phase 05: save a reply as PDF on the device, then share it.
   pdf: ^3.14.0
   share_plus: ^13.3.1
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:

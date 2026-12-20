@@ -19,4 +19,14 @@ public class GeminiOptionsTests
         Assert.Contains("حفظ PDF", prompt);
         Assert.Contains("Never say that you cannot create files", prompt);
     }
+
+    [Fact]
+    public void Default_prompt_draws_images_as_svg()
+    {
+        var prompt = new GeminiOptions().SystemPrompt;
+
+        Assert.Contains("```svg", prompt);
+        Assert.Contains("no scripts", prompt);
+        Assert.Contains("Never say that you cannot draw", prompt);
+    }
 }

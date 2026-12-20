@@ -143,4 +143,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportFailed => 'تعذّر إنشاء الملف. حاول مرة أخرى.';
+
+  @override
+  String get drawing => 'جارٍ الرسم…';
+
+  @override
+  String get openDrawing => 'عرض الرسمة';
+
+  @override
+  String get shareImage => 'مشاركة كصورة';
+
+  @override
+  String get drawingFailed => 'تعذّر عرض الرسمة.';
 }

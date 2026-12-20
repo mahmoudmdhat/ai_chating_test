@@ -367,6 +367,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t create the file. Try again.'**
   String get exportFailed;
+
+  /// Shown in a reply while the model is still writing an SVG drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing…'**
+  String get drawing;
+
+  /// No description provided for @openDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open drawing'**
+  String get openDrawing;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get shareImage;
+
+  /// No description provided for @drawingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t show the drawing.'**
+  String get drawingFailed;
 }
 
 class _AppLocalizationsDelegate
