@@ -6,6 +6,7 @@ Chat with an AI model that streams its answer, in Arabic or English.
 - **Letter-by-letter typing** with a soft fade on the newest letters, at a calm, steady pace (Markdown stays intact)
 - **Images**: attach from the camera or gallery, ask about them; full-screen viewer; images kept on the device
 - **Voice**: record up to 60 s, the backend's `/api/transcribe` (Gemini) writes it as text in the field, Arabic, English or mixed, to review before sending
+- **On-device OCR** ("Extract text" on a picked image), no internet: Kotlin + ML Kit on Android, Swift + Apple Vision on iOS, one `MethodChannel`
 - **Markdown** replies (`flutter_markdown_plus`): bold, lists, headings, code
 - **BLoC (Cubit)** + **Clean Architecture**: `domain` (entities, repository contract), `data` (HTTP SSE source, Hive source), `presentation` (cubit, page, widgets)
 - **Hive** keeps the conversation between launches (plain maps, no codegen)
@@ -36,6 +37,16 @@ Permissions: microphone, camera and photos (`Info.plist`), `RECORD_AUDIO` (Andro
 
 Minimum versions: Android 8 (`minSdk 26`), iOS 16 (the `Podfile` also raises every pod to 16).
 
+## OCR languages
+
+| | English | Arabic |
+|---|---|---|
+| iOS (Vision, `.accurate`) | ✅ | ✅ tested on iOS 27.2; not on iOS 16 (checked at run time) |
+| Android (ML Kit, bundled) | ✅ | ❌ ML Kit has no Arabic model |
+
+Channel `ai_assistant/ocr`: `recognizeText({path})` → `{text, blocks: [{text, left, top, width, height}]}`.
+Code: `android/.../OcrHandler.kt`, `ios/Runner/OcrPlugin.swift`, `lib/features/ocr/`.
+
 ## Tests
 
 ```bash
@@ -50,6 +61,7 @@ flutter test
 - `voice_cubit_test.dart`: record → transcribe → text, too short / too quiet, mic denied, no emit after close
 - `transcribe_remote_data_source_test.dart`: 200 → text, errors → `ChatFailure`
 - `message_bubble_image_test.dart`: image-only bubble, tap opens the viewer
+- `ocr/`: channel map ↔ `RecognizedText`, errors → `OcrException`, `OcrCubit` (text, no text, failed, stale result dropped, no emit after close), the extract button and text landing in the field
 - `streaming_markdown_test.dart`: typing out, bold kept while fading, no fade inside code, reduced motion
 
 ## Structure
@@ -68,5 +80,5 @@ lib/
 
 ## Next
 
-- On-device OCR through a platform channel: ML Kit (Kotlin) and Apple Vision (Swift)
+- Save a reply as PDF, generate images (SRS waiting list EX-1 … EX-3)
 - Widget and integration tests, GitHub Actions running `dotnet test` and `flutter test`

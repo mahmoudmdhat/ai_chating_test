@@ -12,5 +12,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // OCR on the device (SRS OC-2), our own code in the app, not a package.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OcrPlugin") {
+      OcrPlugin.register(with: registrar)
+    }
   }
 }

@@ -43,3 +43,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // OCR on the device (SRS OC-2). Bundled: the model ships in the APK, so it
+    // works offline from the first try. Latin script only: ML Kit has no Arabic.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}

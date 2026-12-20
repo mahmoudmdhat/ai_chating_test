@@ -42,5 +42,25 @@
   "voiceFailed": "Couldn't turn the recording into text. Try again.",
   "@describeImagePrompt": {
     "description": "Sent for an image without text. Names the language: a bare 'Describe this image.' sometimes got a Spanish or Portuguese reply."
+  },
+  "ocrExtract": "Extract text",
+  "@ocrExtract": {
+    "description": "Button next to the picked image: read its text on the device (OC-1)"
+  },
+  "ocrRunning": "Reading the text…",
+  "@ocrRunning": {
+    "description": "The extract button while reading"
+  },
+  "ocrNoText": "I couldn't find any text in the image.",
+  "@ocrNoText": {
+    "description": "SnackBar: the image has no text (OC-6)"
+  },
+  "ocrFailed": "Couldn't read the image. Try again.",
+  "@ocrFailed": {
+    "description": "SnackBar: OCR failed (OC-6)"
+  },
+  "openImage": "Open image",
+  "@openImage": {
+    "description": "Screen reader label: tap the picked image to see it full screen"
   }
 }

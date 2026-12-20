@@ -13,6 +13,7 @@ import 'features/chat/data/chat_repository_impl.dart';
 import 'features/chat/data/image_store.dart';
 import 'features/chat/data/transcribe_remote_data_source.dart';
 import 'features/chat/data/voice_recorder_impl.dart';
+import 'features/ocr/data/ocr_channel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +38,7 @@ Future<void> main() async {
       repository: repository,
       transcriber: transcriber,
       createRecorder: VoiceRecorderImpl.new,
+      textRecognizer: const OcrChannel(),
     ),
   );
 }

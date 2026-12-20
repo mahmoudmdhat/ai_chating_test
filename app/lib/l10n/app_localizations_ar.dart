@@ -119,4 +119,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceFailed => 'تعذر تحويل التسجيل إلى نص. حاول مرة أخرى.';
+
+  @override
+  String get ocrExtract => 'استخرج النص';
+
+  @override
+  String get ocrRunning => 'جارٍ قراءة النص…';
+
+  @override
+  String get ocrNoText => 'لم أجد نصاً في الصورة.';
+
+  @override
+  String get ocrFailed => 'تعذّرت قراءة الصورة. حاول مرة أخرى.';
+
+  @override
+  String get openImage => 'عرض الصورة';
 }

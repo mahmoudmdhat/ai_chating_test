@@ -122,4 +122,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voiceFailed =>
       'Couldn\'t turn the recording into text. Try again.';
+
+  @override
+  String get ocrExtract => 'Extract text';
+
+  @override
+  String get ocrRunning => 'Reading the text…';
+
+  @override
+  String get ocrNoText => 'I couldn\'t find any text in the image.';
+
+  @override
+  String get ocrFailed => 'Couldn\'t read the image. Try again.';
+
+  @override
+  String get openImage => 'Open image';
 }

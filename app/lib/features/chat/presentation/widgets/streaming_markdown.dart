@@ -117,7 +117,11 @@ class _StreamingMarkdownState extends State<StreamingMarkdown>
         return;
       }
     }
-    if (head != _head) setState(() => _head = head);
+    // The text on screen only changes when a new letter is reached, so a
+    // 120 Hz phone does not re-parse the Markdown on every frame.
+    final newLetter = head.floor() != _head.floor();
+    _head = head;
+    if (newLetter) setState(() {});
   }
 
   @override

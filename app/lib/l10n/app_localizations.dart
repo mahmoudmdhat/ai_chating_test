@@ -319,6 +319,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t turn the recording into text. Try again.'**
   String get voiceFailed;
+
+  /// Button next to the picked image: read its text on the device (OC-1)
+  ///
+  /// In en, this message translates to:
+  /// **'Extract text'**
+  String get ocrExtract;
+
+  /// The extract button while reading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text…'**
+  String get ocrRunning;
+
+  /// SnackBar: the image has no text (OC-6)
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t find any text in the image.'**
+  String get ocrNoText;
+
+  /// SnackBar: OCR failed (OC-6)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the image. Try again.'**
+  String get ocrFailed;
+
+  /// Screen reader label: tap the picked image to see it full screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open image'**
+  String get openImage;
 }
 
 class _AppLocalizationsDelegate
