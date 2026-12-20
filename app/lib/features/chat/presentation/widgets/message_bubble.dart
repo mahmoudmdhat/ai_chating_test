@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/chat_message.dart';
 import '../image_viewer_page.dart';
 import 'failure_text.dart';
+import 'reply_actions.dart';
 import 'streaming_markdown.dart';
 import 'typing_dots.dart';
 
@@ -19,9 +20,17 @@ class MessageBubble extends StatelessWidget {
     required this.animateIn,
     this.onRetry,
     this.imagePath,
+    this.onSavePdf,
+    this.isExporting = false,
   });
 
   final ChatMessage message;
+
+  /// Saves a finished reply as a PDF. Null hides the reply's action row.
+  final VoidCallback? onSavePdf;
+
+  /// This reply's PDF is being built.
+  final bool isExporting;
 
   /// Full path of [ChatMessage.imageName], if the message has an image.
   final String? imagePath;
@@ -38,6 +47,8 @@ class MessageBubble extends StatelessWidget {
       message: message,
       onRetry: onRetry,
       imagePath: imagePath,
+      onSavePdf: onSavePdf,
+      isExporting: isExporting,
     );
     if (!animateIn || MediaQuery.disableAnimationsOf(context)) return bubble;
 
@@ -58,11 +69,26 @@ class MessageBubble extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, this.onRetry, this.imagePath});
+  const _Bubble({
+    required this.message,
+    this.onRetry,
+    this.imagePath,
+    this.onSavePdf,
+    this.isExporting = false,
+  });
 
   final ChatMessage message;
   final VoidCallback? onRetry;
   final String? imagePath;
+  final VoidCallback? onSavePdf;
+  final bool isExporting;
+
+  /// Copy and PDF buttons, only under a reply that finished normally.
+  bool get _showActions =>
+      onSavePdf != null &&
+      !message.isUser &&
+      message.status == MessageStatus.done &&
+      message.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +107,7 @@ class _Bubble extends StatelessWidget {
         ? scheme.onErrorContainer
         : scheme.onSurface;
 
-    return Align(
+    final bubble = Align(
       // "end" is the right side in English and the left side in Arabic.
       alignment: isUser
           ? AlignmentDirectional.centerEnd
@@ -127,6 +153,22 @@ class _Bubble extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    // The bubble always stays the Column's first child, so the typing state
+    // survives when the actions appear under it.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        bubble,
+        if (_showActions)
+          ReplyActions(
+            onCopy: () => _copy(context),
+            onSavePdf: onSavePdf!,
+            isExporting: isExporting,
+          ),
+      ],
     );
   }
 

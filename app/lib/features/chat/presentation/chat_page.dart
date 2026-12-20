@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../export/presentation/export_cubit.dart';
 import '../domain/chat_message.dart';
 import 'cubit/chat_cubit.dart';
 import 'cubit/chat_state.dart';
@@ -42,39 +43,47 @@ class _ChatPageState extends State<ChatPage> {
           ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: BlocBuilder<ChatCubit, ChatState>(
-                builder: (context, state) {
-                  if (!state.isLoaded) return const SizedBox.shrink();
-                  if (state.messages.isEmpty) {
-                    return EmptyChat(onSuggestion: (text) => cubit.send(text));
-                  }
-                  return _MessageList(
-                    messages: state.messages,
-                    shouldAnimate: _shouldAnimate,
-                    onRetry: cubit.retry,
-                    imagePath: cubit.imagePath,
-                  );
-                },
-              ),
-            ),
-            BlocSelector<ChatCubit, ChatState, bool>(
-              selector: (state) => state.isStreaming,
-              builder: (context, isStreaming) => ChatInput(
-                isStreaming: isStreaming,
-                onSend: (text, image) => cubit.send(
-                  text,
-                  image: image,
-                  imagePrompt: l10n.describeImagePrompt,
+      body: BlocListener<ExportCubit, ExportState>(
+        listenWhen: (before, now) => now.failed != before.failed,
+        listener: (context, _) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.exportFailed))),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: BlocBuilder<ChatCubit, ChatState>(
+                  builder: (context, state) {
+                    if (!state.isLoaded) return const SizedBox.shrink();
+                    if (state.messages.isEmpty) {
+                      return EmptyChat(
+                        onSuggestion: (text) => cubit.send(text),
+                      );
+                    }
+                    return _MessageList(
+                      messages: state.messages,
+                      shouldAnimate: _shouldAnimate,
+                      onRetry: cubit.retry,
+                      imagePath: cubit.imagePath,
+                    );
+                  },
                 ),
-                onStop: cubit.stop,
               ),
-            ),
-          ],
+              BlocSelector<ChatCubit, ChatState, bool>(
+                selector: (state) => state.isStreaming,
+                builder: (context, isStreaming) => ChatInput(
+                  isStreaming: isStreaming,
+                  onSend: (text, image) => cubit.send(
+                    text,
+                    image: image,
+                    imagePrompt: l10n.describeImagePrompt,
+                  ),
+                  onStop: cubit.stop,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -132,16 +141,24 @@ class _MessageList extends StatelessWidget {
       itemBuilder: (context, index) {
         final message = messages[messages.length - 1 - index];
         final isLast = index == 0;
-        return MessageBubble(
+        return BlocSelector<ExportCubit, ExportState, bool>(
           key: ValueKey(message.id),
-          message: message,
-          animateIn: shouldAnimate(message),
-          imagePath: message.imageName == null
-              ? null
-              : imagePath(message.imageName!),
-          onRetry: isLast && message.status == MessageStatus.error
-              ? onRetry
-              : null,
+          selector: (state) => state.busyMessageId == message.id,
+          builder: (context, isExporting) => MessageBubble(
+            message: message,
+            isExporting: isExporting,
+            onSavePdf: () => context.read<ExportCubit>().exportPdf(
+              messageId: message.id,
+              markdown: message.text,
+            ),
+            animateIn: shouldAnimate(message),
+            imagePath: message.imageName == null
+                ? null
+                : imagePath(message.imageName!),
+            onRetry: isLast && message.status == MessageStatus.error
+                ? onRetry
+                : null,
+          ),
         );
       },
     );

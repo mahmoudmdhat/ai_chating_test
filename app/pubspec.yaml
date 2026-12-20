@@ -47,6 +47,9 @@ dependencies:
   record: ^7.2.0
   image_picker: ^1.2.4
   path_provider: ^2.1.6
+  # Phase 05: save a reply as PDF on the device, then share it.
+  pdf: ^3.14.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +74,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Fonts embedded in exported PDFs (Arabic + Latin). SIL OFL, see assets/fonts/OFL.txt.
+  assets:
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

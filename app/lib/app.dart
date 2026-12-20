@@ -8,6 +8,8 @@ import 'features/chat/domain/voice_recorder.dart';
 import 'features/chat/presentation/chat_page.dart';
 import 'features/chat/presentation/cubit/chat_cubit.dart';
 import 'features/chat/presentation/cubit/voice_cubit.dart';
+import 'features/export/domain/reply_exporter.dart';
+import 'features/export/presentation/export_cubit.dart';
 import 'features/ocr/domain/text_recognizer.dart';
 import 'features/ocr/presentation/ocr_cubit.dart';
 import 'l10n/app_localizations.dart';
@@ -19,6 +21,7 @@ class App extends StatelessWidget {
     required this.transcriber,
     required this.createRecorder,
     required this.textRecognizer,
+    required this.replyExporter,
   });
 
   final ChatRepository repository;
@@ -29,6 +32,7 @@ class App extends StatelessWidget {
 
   /// On-device OCR: Kotlin + ML Kit / Swift + Vision (OC-2).
   final TextRecognizer textRecognizer;
+  final ReplyExporter replyExporter;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +52,7 @@ class App extends StatelessWidget {
             create: (_) => VoiceCubit(createRecorder(), transcriber),
           ),
           BlocProvider(create: (_) => OcrCubit(textRecognizer)),
+          BlocProvider(create: (_) => ExportCubit(replyExporter)),
         ],
         child: const ChatPage(),
       ),

@@ -134,4 +134,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openImage => 'عرض الصورة';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get savePdf => 'حفظ PDF';
+
+  @override
+  String get exportFailed => 'تعذّر إنشاء الملف. حاول مرة أخرى.';
 }

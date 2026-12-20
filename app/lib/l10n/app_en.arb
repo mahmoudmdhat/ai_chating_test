@@ -62,5 +62,11 @@
   "openImage": "Open image",
   "@openImage": {
     "description": "Screen reader label: tap the picked image to see it full screen"
+  },
+  "copy": "Copy",
+  "savePdf": "Save as PDF",
+  "exportFailed": "Couldn't create the file. Try again.",
+  "@savePdf": {
+    "description": "Button under a finished reply that saves it as a PDF file."
   }
 }

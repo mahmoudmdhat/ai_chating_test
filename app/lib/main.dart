@@ -13,6 +13,7 @@ import 'features/chat/data/chat_repository_impl.dart';
 import 'features/chat/data/image_store.dart';
 import 'features/chat/data/transcribe_remote_data_source.dart';
 import 'features/chat/data/voice_recorder_impl.dart';
+import 'features/export/data/pdf_reply_exporter.dart';
 import 'features/ocr/data/ocr_channel.dart';
 
 Future<void> main() async {
@@ -39,6 +40,7 @@ Future<void> main() async {
       transcriber: transcriber,
       createRecorder: VoiceRecorderImpl.new,
       textRecognizer: const OcrChannel(),
+      replyExporter: PdfReplyExporter(),
     ),
   );
 }

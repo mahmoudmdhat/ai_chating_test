@@ -137,4 +137,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openImage => 'Open image';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get savePdf => 'Save as PDF';
+
+  @override
+  String get exportFailed => 'Couldn\'t create the file. Try again.';
 }

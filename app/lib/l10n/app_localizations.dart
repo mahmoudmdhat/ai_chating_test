@@ -349,6 +349,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open image'**
   String get openImage;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// Button under a finished reply that saves it as a PDF file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get savePdf;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the file. Try again.'**
+  String get exportFailed;
 }
 
 class _AppLocalizationsDelegate
