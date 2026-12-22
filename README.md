@@ -1,5 +1,7 @@
 # AI Assistant
 
+[![CI](https://github.com/mahmoudmdhat/ai_chating_test/actions/workflows/ci.yml/badge.svg)](https://github.com/mahmoudmdhat/ai_chating_test/actions/workflows/ci.yml)
+
 Portfolio project: an AI chat assistant with a .NET backend and a Flutter app (React web client coming).
 
 | Folder | What |

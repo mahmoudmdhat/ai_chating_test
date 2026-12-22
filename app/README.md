@@ -55,6 +55,17 @@ Code: `android/.../OcrHandler.kt`, `ios/Runner/OcrPlugin.swift`, `lib/features/o
 flutter test
 ```
 
+GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs `dart format`, `flutter analyze`
+and `flutter test` here, and `dotnet test` for the backend, on every push.
+
+The integration test needs a simulator or a device, so it runs locally only:
+
+```bash
+flutter test integration_test -d "iPhone 18 Pro"
+```
+
+- `integration_test/chat_flow_test.dart`: the whole path on a device: screen → cubit → HTTP + SSE → a fake backend (`HttpServer` on localhost) → reply saved in Hive
+- `chat_page_test.dart`: the chat screen as a whole: send, Stop (button gone within 300 ms, text kept), error → Retry
 - `chat_cubit_test.dart`: streaming into one reply, error → retry, stop keeps partial text and cancels the request, no `StateError` after `close()` (mocktail)
 - `chat_remote_data_source_test.dart`: SSE with Arabic split across chunks, error events, HTTP status → failure, abort (http `MockClient`)
 - `chat_local_data_source_test.dart`: Hive round trip, an interrupted reply comes back as "stopped", broken rows skipped
@@ -89,4 +100,4 @@ assets/fonts/                    Noto fonts for PDFs (SIL OFL, see OFL.txt)
 ## Next
 
 - Real photo-like images need a paid Gemini image model (free tier: 0 requests)
-- Widget and integration tests, GitHub Actions running `dotnet test` and `flutter test`
+- README GIF, architecture diagram and a one-minute video (phase 08)

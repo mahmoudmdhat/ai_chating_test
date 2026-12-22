@@ -108,10 +108,10 @@ flowchart LR
 | ID | المتطلب | أولوية |
 |---|---|---|
 | QA-1 | Backend: xUnit للـ SSE parser، وبناء الطلب، والـ validation، والـ endpoint بـ fake Gemini | Must |
-| QA-2 | App: unit للـ Cubit (bloc_test + mocktail)، وللـ SSE parser في التطبيق | Must |
-| QA-3 | App: widget test لشاشة الشات (إرسال، Stop، Retry) | Must |
-| QA-4 | App: integration test واحد للسيناريو الكامل بـ backend وهمي | Must |
-| QA-5 | GitHub Actions يشغّل `dotnet test` و `flutter test` و `flutter analyze` مع كل push | Must |
+| QA-2 | App: unit للـ Cubit (بـ `mocktail` و `test` عادي، من غير `bloc_test`)، وللـ SSE parser في التطبيق | ✅ 07 |
+| QA-3 | App: widget test لشاشة الشات (إرسال، Stop، Retry) | ✅ 07 |
+| QA-4 | App: integration test واحد للسيناريو الكامل بـ backend وهمي (بيشتغل على الـ simulator، مش في الـ CI) | ✅ 07 |
+| QA-5 | GitHub Actions يشغّل `dotnet test` و `flutter test` و `flutter analyze` مع كل push | ✅ 07 |
 | QA-6 | README فيه GIF، ورسمة architecture، وطريقة التشغيل local | Must |
 | QA-7 | فيديو دقيقة واحدة | Must |
 
