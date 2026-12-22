@@ -142,7 +142,7 @@ jobs:
 
 - [x] `flutter test` فيه تيستات `ChatPage` الـ 3 (إرسال، Stop أقل من 300ms، Retry)، وكلهم بيعدّوا (109 تيست).
 - [x] `flutter test integration_test` بيعدّي على الـ simulator (iPhone 18 Pro) بالـ backend الوهمي.
-- [ ] أول push بعد المرحلة دي: الـ jobين خضر على GitHub، والـ badge بيقول passing.
+- [x] أول push بعد المرحلة دي: الـ jobين خضر على GitHub، والـ badge بيقول passing (run 51087994730، backend 24s و app 2m5s).
 
 ## 7. اتغير إيه وقت التنفيذ
 
