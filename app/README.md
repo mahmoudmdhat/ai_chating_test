@@ -100,4 +100,4 @@ assets/fonts/                    Noto fonts for PDFs (SIL OFL, see OFL.txt)
 ## Next
 
 - Real photo-like images need a paid Gemini image model (free tier: 0 requests)
-- README GIF, architecture diagram and a one-minute video (phase 08)
+- A React web client on the same backend
